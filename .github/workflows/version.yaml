@@ -1,33 +1,28 @@
 # https://docs.github.com/en/actions/learn-github-actions/contexts
 
-name: version-tag
-
+name: "version-tag"
 permissions:
-  contents: write
-
+  contents: "write"
 on:
   push:
     branches:
-      - main
+      - "main"
     paths-ignore: []
-
 jobs:
   version-tag:
-    runs-on: ubuntu-latest
+    runs-on: "ubuntu-latest"
     steps:
-
-      - name: version
+      - name: "version"
         run: |
-          VERSION=v$( TZ='UTC-5:30' date '+0.%y%m%d.%H%M' | sed 's/\.0*/./g' )
+          VERSION=v$( TZ='UTC' date '+0.%y%m%d.%H%M' | sed 's/\.0*/./g' )
           echo "VERSION=$VERSION" >> $GITHUB_ENV
-
-      - uses: actions/checkout@v4
-
-      - name: tag
+      # https://github.com/actions/checkout/releases
+      - uses: "actions/checkout@v7"
+      - name: "tag"
         run: |
-          git config user.name github-actions
-          git config user.email "github-actions@users.noreply.github.com"
-          git tag $VERSION
-          git push origin $VERSION
+          git config "user.name" "github-actions"
+          git config "user.email" "github-actions@users.noreply.github.com"
+          git tag "$VERSION"
+          git push origin "$VERSION"
 
 

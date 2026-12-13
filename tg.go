@@ -42,8 +42,9 @@ var (
 	ApiUrl = ApiUrlDef
 	ApiToken = ""
 	
-	F = fmt.Sprintf
 	EF = fmt.Errorf
+	F = fmt.Sprintf
+	FI = strconv.FormatInt
 )
 
 func Esc(text string) string {
@@ -140,10 +141,10 @@ type Message struct {
 	// https://core.telegram.org/bots/api#message
 	Id string
 	MessageId int64 `json:"message_id"`
-	From User   `json:"from,omitempty"`
+	From User `json:"from,omitempty"`
 	SenderChat Chat   `json:"sender_chat"`
 	Date uint64 `json:"date"`
-	Chat Chat   `json:"chat"`
+	Chat Chat `json:"chat"`
 	Text string `json:"text,omitempty"`
 	ReplyToMessage *Message `json:"reply_to_message"`
 	Audio Audio `json:"audio,omitempty"`
@@ -161,7 +162,7 @@ type Message struct {
 }
 
 type User struct {
-	Id int64  `json:"id"`
+	Id int64 `json:"id"`
 	IsBot bool `json:"is_bot"`
 	FirstName string `json:"first_name"`
 	LastName string `json:"last_name"`
@@ -170,7 +171,7 @@ type User struct {
 
 // https://core.telegram.org/bots/api#chat
 type Chat struct {
-	Id int64  `json:"id"`
+	Id int64 `json:"id"`
 	Type string `json:"type"`
 	Title string `json:"title"`
 	Username string `json:"username"`
@@ -187,7 +188,7 @@ type ChatPhoto struct {
 
 // https://core.telegram.org/bots/api#chatfullinfo
 type ChatFullInfo struct {
-	Id int64  `json:"id"`
+	Id int64 `json:"id"`
 	Type string `json:"type"`
 	Title string `json:"title"`
 	Description string `json:"description"`
@@ -228,9 +229,9 @@ func SendMessage(req SendMessageRequest) (msg *Message, err error) {
 	requrl := F("%s/bot%s/sendMessage", ApiUrl, ApiToken)
 	var tgresp MessageResponse
 	if err := postJson(requrl, bytes.NewBuffer(reqjson), &tgresp); err!=nil { return nil, err }
-	if !tgresp.Ok { return nil, EF("sendMessage %s", tgresp.Description) }
+	if ! tgresp.Ok { return nil, EF("sendMessage %s", tgresp.Description) }
 	msg = tgresp.Result
-	msg.Id = F("%d", msg.MessageId)
+	msg.Id = FI(msg.MessageId, 10)
 	return msg, nil
 }
 
@@ -252,9 +253,9 @@ func EditMessageText(req EditMessageTextRequest) (msg *Message, err error) {
 	requrl := F("%s/bot%s/editMessageText", ApiUrl, ApiToken)
 	var tgresp MessageResponse
 	if err := postJson(requrl, bytes.NewBuffer(reqjson), &tgresp); err!=nil { return nil, err }
-	if !tgresp.Ok { return nil, EF("editMessageText %s", tgresp.Description) }
+	if ! tgresp.Ok { return nil, EF("editMessageText %s", tgresp.Description) }
 	msg = tgresp.Result
-	msg.Id = F("%d", msg.MessageId)
+	msg.Id = FI(msg.MessageId, 10)
 	return msg, nil
 }
 
@@ -279,8 +280,8 @@ func SetMessageReaction(req SetMessageReactionRequest) (err error) {
 	requrl := F("%s/bot%s/setMessageReaction", ApiUrl, ApiToken)
 	var tgresp BoolResponse
 	if err := postJson(requrl, bytes.NewBuffer(reqjson), &tgresp); err!=nil { return err }
-	if !tgresp.Ok { return EF("setMessageReaction %s", tgresp.Description) }
-	if !tgresp.Result { return EF("setMessageReaction %s", tgresp.Description) }
+	if ! tgresp.Ok { return EF("setMessageReaction %s", tgresp.Description) }
+	if ! tgresp.Result { return EF("setMessageReaction %s", tgresp.Description) }
 	return nil
 }
 
@@ -322,9 +323,9 @@ func SendPhotoFile(req SendPhotoFileRequest) (msg *Message, err error) {
 	var tgresp MessageResponse
 	err = json.NewDecoder(resp.Body).Decode(&tgresp)
 	if err!=nil { return nil, EF("Decode %v", err) }
-	if !tgresp.Ok { return nil, EF("sendPhoto %s", tgresp.Description) }
+	if ! tgresp.Ok { return nil, EF("sendPhoto %s", tgresp.Description) }
 	msg = tgresp.Result
-	msg.Id = F("%d", msg.MessageId)
+	msg.Id = FI(msg.MessageId, 10)
 	if len(msg.Photo)==0 { return nil, EF("sendPhoto Photo array empty") }
 	return msg, nil
 }
@@ -345,9 +346,9 @@ func SendPhoto(req SendPhotoRequest) (msg *Message, err error) {
 	requrl := F("%s/bot%s/sendPhoto", ApiUrl, ApiToken)
 	var tgresp MessageResponse
 	if err := postJson(requrl, bytes.NewBuffer(reqjson), &tgresp); err!=nil { return nil, err }
-	if !tgresp.Ok { return nil, EF("sendPhoto %s", tgresp.Description) }
+	if ! tgresp.Ok { return nil, EF("sendPhoto %s", tgresp.Description) }
 	msg = tgresp.Result
-	msg.Id = F("%d", msg.MessageId)
+	msg.Id = FI(msg.MessageId, 10)
 	return msg, nil
 }
 
@@ -407,9 +408,9 @@ func SendAudioFile(req SendAudioFileRequest) (msg *Message, err error) {
 	var tgresp MessageResponse
 	err = json.NewDecoder(resp.Body).Decode(&tgresp)
 	if err!=nil { return nil, EF("Decode %v", err) }
-	if !tgresp.Ok { return nil, EF("sendAudio %s", tgresp.Description) } 
+	if ! tgresp.Ok { return nil, EF("sendAudio %s", tgresp.Description) } 
 	msg = tgresp.Result
-	msg.Id = F("%d", msg.MessageId)
+	msg.Id = FI(msg.MessageId, 10)
 	perr(F("DEBUG sendAudio response Result %#v", tgresp.Result))
 	perr(F("DEBUG sendAudio response Audio %#v", msg.Audio))
 	if msg.Audio.FileId=="" { return nil, EF("sendAudio Audio.FileId empty") }
@@ -432,9 +433,9 @@ func SendAudio(req SendAudioRequest) (msg *Message, err error) {
 	requrl := F("%s/bot%s/sendAudio", ApiUrl, ApiToken)
 	var tgresp MessageResponse
 	if err := postJson(requrl, bytes.NewBuffer(reqjson), &tgresp); err!=nil { return nil, err }
-	if !tgresp.Ok { return nil, EF("sendAudio %s", tgresp.Description) }
+	if ! tgresp.Ok { return nil, EF("sendAudio %s", tgresp.Description) }
 	msg = tgresp.Result
-	msg.Id = F("%d", msg.MessageId)
+	msg.Id = FI(msg.MessageId, 10)
 	return msg, nil
 }
 
@@ -511,9 +512,9 @@ func SendVideoFile(req SendVideoFileRequest) (msg *Message, err error) {
 	var tgresp MessageResponse
 	err = json.NewDecoder(resp.Body).Decode(&tgresp)
 	if err!=nil { return nil, EF("Decode %w", err) }
-	if !tgresp.Ok { return nil, EF("sendVideo %s", tgresp.Description) }
+	if ! tgresp.Ok { return nil, EF("sendVideo %s", tgresp.Description) }
 	msg = tgresp.Result
-	msg.Id = F("%d", msg.MessageId)
+	msg.Id = FI(msg.MessageId, 10)
 	if msg.Video.FileId=="" { return nil, EF("sendVideo Video.FileId empty") }
 	return msg, nil
 }
@@ -533,11 +534,11 @@ func DeleteMessage(req DeleteMessageRequest) error {
 	// https://core.telegram.org/bots/api#deletemessage
 	perr(F("DEBUG DeleteMessage %#v", req))
 	reqjson, err := json.Marshal(req)
-	if err != nil { return err }
+	if err!=nil { return err }
 	requrl := F("%s/bot%s/deleteMessage", ApiUrl, ApiToken)
 	var tgresp BoolResponse
 	if err := postJson(requrl, bytes.NewBuffer(reqjson), &tgresp); err!=nil { return EF("postJson %w", err) }
-	if !tgresp.Ok { return EF("deleteMessage %s", tgresp.Description) }
+	if ! tgresp.Ok { return EF("deleteMessage %s", tgresp.Description) }
 	return nil
 }
 
@@ -577,7 +578,7 @@ func PromoteChatMember(chatid, userid string) (bool, error) {
 	requrl := F("%s/bot%s/promoteChatMember", ApiUrl, ApiToken)
 	var tgresp BoolResponse
 	if err := postJson(requrl, bytes.NewBuffer(reqjson), &tgresp); err!=nil { return false, EF("postJson %w", err) }
-	if !tgresp.Ok { return false, EF("promoteChatMember %s", tgresp.Description) }
+	if ! tgresp.Ok { return false, EF("promoteChatMember %s", tgresp.Description) }
 	return tgresp.Result, nil
 }
 
@@ -599,7 +600,7 @@ func GetChat(chatid int64) (chat ChatFullInfo, err error) {
 	var tgresp ChatFullInfoResponse
 	err = getJson(requrl, &tgresp, nil)
 	if err!=nil { return ChatFullInfo{}, err }
-	if !tgresp.Ok { return ChatFullInfo{}, EF("getChat %s", tgresp.Description) }
+	if ! tgresp.Ok { return ChatFullInfo{}, EF("getChat %s", tgresp.Description) }
 	return tgresp.Result, nil
 }
 
@@ -622,7 +623,7 @@ func GetChatAdministrators(chatid int64) (mm []ChatMember, err error) {
 	requrl := F("%s/bot%s/getChatAdministrators?chat_id=%d", ApiUrl, ApiToken, chatid)
 	var tgresp ChatMembersResponse
 	if err := getJson(requrl, &tgresp, nil); err!=nil { return nil, err }
-	if !tgresp.Ok { return nil, EF("getChatAdministrators %s", tgresp.Description) }
+	if ! tgresp.Ok { return nil, EF("getChatAdministrators %s", tgresp.Description) }
 	return tgresp.Result, nil
 }
 
@@ -658,7 +659,7 @@ func GetUpdates(offset int64) (uu []Update, tgrespjson string, err error) {
 	var tgresp UpdatesResponse
 	err = getJson(requrl, &tgresp, &tgrespjson)
 	if err!=nil { return nil, "", err }
-	if !tgresp.Ok { return nil, "", EF("getUpdates %s", tgresp.Description) }
+	if ! tgresp.Ok { return nil, "", EF("getUpdates %s", tgresp.Description) }
 	return tgresp.Result, tgrespjson, nil
 }
 
@@ -681,7 +682,7 @@ func GetFile(fileid string) (file File, err error) {
 	var tgresp FileResponse
 	err = getJson(requrl, &tgresp, nil)
 	if err!=nil { return File{}, err }
-	if !tgresp.Ok { return File{}, EF("getFile %s", tgresp.Description) }
+	if ! tgresp.Ok { return File{}, EF("getFile %s", tgresp.Description) }
 	return tgresp.Result, nil
 }
 
@@ -752,10 +753,12 @@ func postJson(requrl string, reqdata *bytes.Buffer, result interface{}) error {
 
 func safestring(s string) (t string) {
 	for _, r := range s {
-		if !unicode.IsLetter(r) && !unicode.IsDigit(r) { r = '.' }
+		if ! unicode.IsLetter(r) && !unicode.IsDigit(r) { r = '.' }
 		t += string(r)
 	}
-	if len([]rune(t)) > SafestringMaxLen { t = string([]rune(t)[:SafestringMaxLen]) }
+	if len([]rune(t)) > SafestringMaxLen {
+		t = string([]rune(t)[:SafestringMaxLen])
+	}
 	return t
 }
 
@@ -769,11 +772,11 @@ func fmttime(t time.Time) string {
 	return ts
 }
 
-func perr(msgtext string) {
-	if strings.HasPrefix(msgtext, "DEBUG ") && !DEBUG { return }
+func perr(msg string) {
+	if strings.HasPrefix(msg, "DEBUG ") && ! DEBUG { return }
 	tnow := time.Now()
-	if ApiToken!="" { msgtext = strings.ReplaceAll(msgtext, ApiToken, "[ApiToken]") }
-	fmt.Fprint(os.Stderr, "<"+fmttime(tnow)+">"+SP+msgtext+NL)
+	if ApiToken!="" { msg = strings.ReplaceAll(msg, ApiToken, "[ApiToken]") }
+	fmt.Fprint(os.Stderr, "<"+fmttime(tnow)+">"+SP+msg+NL)
 }
 
 
