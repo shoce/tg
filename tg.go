@@ -7,9 +7,7 @@ https://core.telegram.org/bots/api
 GoFixDiff
 GoBuildNull
 */
-
 package tg
-
 import (
 	"bytes"
 	"encoding/json"
@@ -23,30 +21,23 @@ import (
 	"time"
 	"unicode"
 )
-
 const (
 	ApiUrlDef = "https://api.telegram.org"
 	// https://core.telegram.org/bots/api#formatting-options
 	ParseModeDef = "MarkdownV2"
-	
 	SP = " "
 	NL = "\n"
 )
-
 var (
 	HttpClient = &http.Client{}
-	
 	DEBUG = false
 	SafestringMaxLen = 40
-	
 	ApiUrl = ApiUrlDef
 	ApiToken = ""
-	
 	EF = fmt.Errorf
 	F = fmt.Sprintf
 	FI = strconv.FormatInt
 )
-
 func Esc(text string) string {
 	// https://core.telegram.org/bots/api#formatting-options
 	for _, c := range "\\_*[]()~`>#+-=|{}.!" {
@@ -54,7 +45,6 @@ func Esc(text string) string {
 	}
 	return text
 }
-
 // escape with exceptions
 func EscExcept(text string, except string) string {
 	// https://core.telegram.org/bots/api#formatting-options
@@ -68,44 +58,36 @@ func EscExcept(text string, except string) string {
 	}
 	return text
 }
-
 func Bold(text string) string {
 	// https://core.telegram.org/bots/api#formatting-options
 	return "*" + text + "*"
 }
-
 func Italic(text string) string {
 	// https://core.telegram.org/bots/api#formatting-options
 	return "_" + text + "_"
 }
-
 func Underline(text string) string {
 	// https://core.telegram.org/bots/api#formatting-options
 	return "__" + text + "__"
 }
-
 func BoldUnderline(text string) string {
 	// https://core.telegram.org/bots/api#formatting-options
 	return "__*" + text + "*__"
 }
-
 func ItalicUnderline(text string) string {
 	// https://core.telegram.org/bots/api#formatting-options
 	return "_ __" + text + "__ _"
 }
-
 func Spoiler(text string) string {
 	// https://core.telegram.org/bots/api#formatting-options
 	return "||" + text + "||"
 }
-
 func Code(text string) string {
 	for _, c := range "\\`" {
 		text = strings.ReplaceAll(text, string(c), "\\"+string(c))
 	}
 	return "`" + text + "`"
 }
-
 func Link(text, url string) string {
 	// https://core.telegram.org/bots/api#formatting-options
 	for _, c := range "\\)" {
@@ -113,7 +95,7 @@ func Link(text, url string) string {
 	}
 	return F("[%s](%s)", Esc(text), url)
 }
-
+// TODO is it ok to work on the input string var
 func Pre(text string) string {
 	// https://core.telegram.org/bots/api#formatting-options
 	for _, c := range "\\`" {
@@ -121,20 +103,13 @@ func Pre(text string) string {
 	}
 	return "```" + NL + text + NL + "```"
 }
-
 func Quote(text string) string {
 	// https://core.telegram.org/bots/api#formatting-options
-	text = ">" + text
-	text = strings.ReplaceAll(text, NL, NL+">")
-	return text + NL
+	return ">" +  strings.ReplaceAll(text, NL, NL+">") + NL
 }
-
 func ExpandQuote(text string) string {
 	// https://core.telegram.org/bots/api#formatting-options
-	text = ">" + text
-	text = strings.ReplaceAll(text, NL, NL+">")
-	text += "||"
-	return text + NL
+	return ">" + strings.ReplaceAll(text, NL, NL+">") + "||" + NL
 }
 
 type Message struct {
@@ -160,7 +135,6 @@ type Message struct {
 	LeftChatMember *User  `json:"left_chat_member"`
 	NewChatTitle *string `json:"new_chat_title"`
 }
-
 type User struct {
 	Id int64 `json:"id"`
 	IsBot bool `json:"is_bot"`
@@ -168,7 +142,6 @@ type User struct {
 	LastName string `json:"last_name"`
 	Username string `json:"username"`
 }
-
 // https://core.telegram.org/bots/api#chat
 type Chat struct {
 	Id int64 `json:"id"`
@@ -179,13 +152,11 @@ type Chat struct {
 	LastName string `json:"last_name"`
 	InviteLink string `json:"invite_link"`
 }
-
 // https://core.telegram.org/bots/api#chatphoto
 type ChatPhoto struct {
 	SmallFileId string `json:"small_file_id"`
 	BigFileId string `json:"big_file_id"`
 }
-
 // https://core.telegram.org/bots/api#chatfullinfo
 type ChatFullInfo struct {
 	Id int64 `json:"id"`
@@ -198,11 +169,9 @@ type ChatFullInfo struct {
 	LastName string `json:"last_name"`
 	InviteLink string `json:"invite_link"`
 }
-
 type LinkPreviewOptions struct {
 	IsDisabled bool `json:"is_disabled"`
 }
-
 type SendMessageRequest struct {
 	// https://core.telegram.org/bots/api#sendmessage
 	ChatId string `json:"chat_id"`
@@ -213,7 +182,6 @@ type SendMessageRequest struct {
 	DisableNotification bool `json:"disable_notification,omitempty"`
 	LinkPreviewOptions LinkPreviewOptions `json:"link_preview_options,omitempty"`
 }
-
 type MessageResponse struct {
 	Ok bool `json:"ok"`
 	Description string `json:"description"`
@@ -263,7 +231,6 @@ type ReactionTypeEmoji struct {
 	Type string `json:"type"`
 	Emoji string `json:"emoji"`
 }
-
 type SetMessageReactionRequest struct {
 	// https://core.telegram.org/bots/api#setmessagereaction
 	ChatId string `json:"chat_id"`
@@ -292,7 +259,6 @@ type PhotoSize struct {
 	Height int64 `json:"height"`
 	FileSize int64 `json:"file_size"`
 }
-
 type SendPhotoFileRequest struct {
 	ChatId string
 	FileName string
@@ -362,9 +328,9 @@ type Audio struct {
 	FileSize int64 `json:"file_size"`
 	Thumb PhotoSize `json:"thumb"`
 }
-
 type SendAudioFileRequest struct {
 	ChatId string
+	ParseMode string
 	Caption string
 	Performer string
 	Title string
@@ -377,9 +343,11 @@ func SendAudioFile(req SendAudioFileRequest) (msg *Message, err error) {
 	// https://core.telegram.org/bots/api#sending-files
 	perr(F("DEBUG SendAudioFile %#v", req))
 	if req.Audio == nil { return nil, EF("Audio is <nil>") }
+	if req.ParseMode=="" { req.ParseMode = ParseModeDef }
 	var mpartBuf bytes.Buffer
 	mpart := multipart.NewWriter(&mpartBuf)
 	if err := mpart.WriteField("chat_id", req.ChatId); err!=nil { return nil, EF("WriteField chat_id %v", err) } 
+	if err := mpart.WriteField("parse_mode", req.ParseMode); err!=nil { return nil, EF("WriteField parse_mode %v", err) } 
 	if err := mpart.WriteField("caption", req.Caption); err!=nil { return nil, EF("WriteField caption %v", err) } 
 	if err := mpart.WriteField("performer", req.Performer); err!=nil { return nil, EF("WriteField performer %v", err) }
 	if err := mpart.WriteField("title", req.Title); err!=nil { return nil, EF("WriteField title %v", err) }
