@@ -346,12 +346,12 @@ func SendAudioFile(req SendAudioFileRequest) (msg *Message, err error) {
 	if req.ParseMode=="" { req.ParseMode = ParseModeDef }
 	var mpartBuf bytes.Buffer
 	mpart := multipart.NewWriter(&mpartBuf)
-	if err := mpart.WriteField("chat_id", req.ChatId); err!=nil { return nil, EF("WriteField chat_id %v", err) } 
-	if err := mpart.WriteField("parse_mode", req.ParseMode); err!=nil { return nil, EF("WriteField parse_mode %v", err) } 
-	if err := mpart.WriteField("caption", req.Caption); err!=nil { return nil, EF("WriteField caption %v", err) } 
-	if err := mpart.WriteField("performer", req.Performer); err!=nil { return nil, EF("WriteField performer %v", err) }
-	if err := mpart.WriteField("title", req.Title); err!=nil { return nil, EF("WriteField title %v", err) }
-	if err := mpart.WriteField("duration", strconv.Itoa(int(req.Duration.Seconds()))); err!=nil { return nil, EF("WriteField duration %v", err) }
+	if err := mpart.WriteField("chat_id", req.ChatId); err!=nil { return nil, EF("WriteField chat_id %w", err) } 
+	if err := mpart.WriteField("parse_mode", req.ParseMode); err!=nil { return nil, EF("WriteField parse_mode %w", err) } 
+	if err := mpart.WriteField("caption", req.Caption); err!=nil { return nil, EF("WriteField caption %w", err) } 
+	if err := mpart.WriteField("performer", req.Performer); err!=nil { return nil, EF("WriteField performer %w", err) }
+	if err := mpart.WriteField("title", req.Title); err!=nil { return nil, EF("WriteField title %w", err) }
+	if err := mpart.WriteField("duration", strconv.Itoa(int(req.Duration.Seconds()))); err!=nil { return nil, EF("WriteField duration %w", err) }
 	filename := safestring(req.Performer+"."+req.Title) + "..audio"
 	if w, err := mpart.CreateFormFile("audio", filename); err!=nil {
 		return nil, EF("CreateFormFile audio %v", err)
@@ -409,6 +409,7 @@ func SendAudio(req SendAudioRequest) (msg *Message, err error) {
 
 type SendVideoFileRequest struct {
 	ChatId string
+	ParseMode string
 	Caption string
 	Video io.Reader
 	Width, Height int
@@ -431,6 +432,12 @@ func SendVideoFile(req SendVideoFileRequest) (msg *Message, err error) {
 		err = mpartw.WriteField("chat_id", req.ChatId)
 		if err!=nil {
 			err = EF("WriteField chat_id %w", err)
+			return
+		}
+		if req.ParseMode=="" { req.ParseMode = ParseModeDef }
+		err = mpartw.WriteField("parse_mode", req.ParseMode)
+		if err!=nil {
+			err = EF("WriteField parse_mode %w", err)
 			return
 		}
 		err = mpartw.WriteField("caption", req.Caption)
