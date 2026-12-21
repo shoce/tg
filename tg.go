@@ -738,11 +738,7 @@ func safestring(s string) (t string) {
 }
 
 func fmttime(t time.Time) string {
-	ts := F(
-		"%d:%02d%02d:%02d%02d",
-		t.Year()%1000, t.Month(), t.Day(), t.Hour(), t.Minute(),
-	)
-	// https://pkg.go.dev/time#Time.Zone
+	ts := F("%d:%02d%02d:%02d%02d", t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute())
 	if _, tzoffset := t.Zone(); tzoffset == 0 { ts += "+" } else { ts += "-" }
 	return ts
 }
